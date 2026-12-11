@@ -1,0 +1,73 @@
+name: DNS
+
+on:
+  pull_request:
+    paths:
+      - "dns/**"
+      - ".github/workflows/dns.yml"
+  push:
+    branches: [main]
+    paths:
+      - "dns/**"
+      - ".github/workflows/dns.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dns
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    # Runs on pull requests: validate and show the diff, change nothing.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dns
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OctoDNS
+        run: pip install -r requirements.txt
+
+      - name: Validate config
+        run: octodns-validate --config-file=config.yaml
+
+      - name: Plan (dry run)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: octodns-sync --config-file=config.yaml
+
+  apply:
+    # Runs on merge to main. Put a required reviewer on the
+    # "dns-production" environment to approve each apply.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: dns-production
+    defaults:
+      run:
+        working-directory: dns
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OctoDNS
+        run: pip install -r requirements.txt
+
+      - name: Validate config
+        run: octodns-validate --config-file=config.yaml
+
+      - name: Apply
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: octodns-sync --config-file=config.yaml --doit

@@ -13,6 +13,7 @@ providers:
   cloudflare:
     class: octodns_cloudflare.CloudflareProvider
     token: env/CLOUDFLARE_API_TOKEN
+    pagerules: false
 
 zones:
   kerbing.ie.:

@@ -5,6 +5,14 @@
 # Only the TTLs and values below are managed. NS records are managed by the
 # registrar/Cloudflare and are deliberately left out.
 #
+# Cloudflare nameservers assigned to kerbing.ie (added 11 Dec 2026):
+#   isaac.ns.cloudflare.com
+#   leia.ns.cloudflare.com
+# Set these at the registrar (register365) only at cutover, after the
+# OctoDNS plan is clean. Current registrar nameservers are still:
+#   ns1.siteground.net
+#   ns2.siteground.net
+#
 # CUTOVER: when ready, change the apex A records to the GitHub Pages IPs and
 # the www CNAME to brianmmcgrath.github.io. Do this in its own reviewed PR.
 #
@@ -32,6 +40,41 @@
     type: TXT
     values:
       - v=spf1 +a +mx +a:esm26.siteground.biz  include:kerbing.ie.spf.auto.dnssmarthost.net ~all
+'_dmarc':
+  ttl: 86400
+  type: TXT
+  values:
+    - v=DMARC1\; p=none\; aspf=r\; adkim=r\;
+'autoconfig':
+  ttl: 14400
+  type: A
+  values:
+    - 35.214.251.45
+'autodiscover':
+  ttl: 14400
+  type: A
+  values:
+    - 35.214.251.45
+'ftp':
+  ttl: 86400
+  type: A
+  values:
+    - 35.214.251.45
+'mail':
+  ttl: 86400
+  type: A
+  values:
+    - 35.214.251.45
+'ssh':
+  ttl: 86400
+  type: A
+  values:
+    - 35.214.251.45
+'webmail':
+  ttl: 14400
+  type: A
+  values:
+    - 35.214.251.45
 
 www:
   ttl: 60

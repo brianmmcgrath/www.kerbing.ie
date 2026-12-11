@@ -1,0 +1,22 @@
+---
+# OctoDNS config. Run from the dns/ directory:
+#   octodns-validate --config-file=config.yaml
+#   octodns-sync --config-file=config.yaml            (plan only)
+#   octodns-sync --config-file=config.yaml --doit     (apply)
+
+providers:
+  config:
+    class: octodns.provider.yaml.YamlProvider
+    directory: ./zones
+    enforce_order: true
+
+  cloudflare:
+    class: octodns_cloudflare.CloudflareProvider
+    token: env/CLOUDFLARE_API_TOKEN
+
+zones:
+  kerbing.ie.:
+    sources:
+      - config
+    targets:
+      - cloudflare
